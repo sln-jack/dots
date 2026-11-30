@@ -5,6 +5,23 @@ bind --erase --preset alt-e
 set -x TERM xterm-256color
 set -x VISUAL nvim
 
+# Sync vars added to activate
+if status is-interactive; and set -q DOTS
+    function __dots_sync --on-event fish_prompt
+        set -l stamp (path mtime $DOTS/activate)
+        test "$stamp" = "$DOTS_STAMP"; and return
+        set -gx DOTS_STAMP $stamp
+        set -l fresh ($DOTS/activate env -0 | string split0)
+        for saved in (string replace -rf '(?s)^(\w+_NODOTS)=.*' '$1' -- $fresh)
+            set -q $saved; and continue
+            for name in $saved (string replace -r '_NODOTS$' '' -- $saved)
+                set -gx $name (string replace -rf "^$name=" '' -- $fresh)
+            end
+        end
+    end
+    __dots_sync
+end
+
 # Hooks
 starship init fish | .
 direnv hook fish | .

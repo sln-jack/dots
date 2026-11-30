@@ -38,6 +38,7 @@ set -e PI_CODING_AGENT_DIR_NODOTS
 set -e BROWSER_NODOTS
 set -e XINITRC_NODOTS
 
+set -e DOTS_STAMP
 set -e DOTS
 
 exec bash

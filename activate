@@ -39,7 +39,8 @@ export CLAUDE_CONFIG_DIR=$DOTS/prefix/share/claude
 export PI_CODING_AGENT_DIR=$DOTS/prefix/share/pi
 export BROWSER=zen
 export XINITRC=$DOTS/prefix/config/xinitrc
+export DOTS_STAMP=$(stat -c %Y "$DOTS/activate" 2>/dev/null || stat -f %m "$DOTS/activate")
 
 mkdir -p $CARGO_HOME $CODEX_HOME
 
-exec fish
+exec "${@:-fish}"
