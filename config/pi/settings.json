@@ -1,3 +1,4 @@
 {
-  "enableInstallTelemetry": false
+  "enableInstallTelemetry": false,
+  "lastChangelogVersion": "1.7.0"
 }

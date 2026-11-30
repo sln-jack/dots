@@ -840,7 +840,7 @@ if __name__ == '__main__':
     # AI
     codex('0.170.0')
     claude('2.1.328')
-    if role('dev'): pi('1.6.1')
+    if role('dev'): pi('1.7.0')
     # Cloud
     if sys == 'linux': aws('1.46.1')
     # DB
