@@ -980,6 +980,7 @@ if __name__ == '__main__':
     # Services
     if sys == 'linux' and role('desktop') and DEST == ROOT:
         sh(f'systemctl --user enable --now {ROOT}/files/airpods.service')
+        sh(f'systemctl --user enable --now {ROOT}/files/navi.service')
 
     print('Cleaning up...')
     # sh(f'rm -rf {WORK}/*')
