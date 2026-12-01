@@ -13,8 +13,9 @@ if status is-interactive; and set -q DOTS
         set -gx DOTS_STAMP $stamp
         set -l fresh ($DOTS/activate env -0 | string split0)
         for saved in (string replace -rf '(?s)^(\w+_NODOTS)=.*' '$1' -- $fresh)
-            set -q $saved; and continue
-            for name in $saved (string replace -r '_NODOTS$' '' -- $saved)
+            set -l names (string replace -r '_NODOTS$' '' -- $saved)
+            set -q $saved; or set -p names $saved
+            for name in $names
                 set -gx $name (string replace -rf "^$name=" '' -- $fresh)
             end
         end

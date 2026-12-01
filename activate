@@ -21,7 +21,7 @@ export PI_CODING_AGENT_DIR_NODOTS=${PI_CODING_AGENT_DIR_NODOTS-$PI_CODING_AGENT_
 export BROWSER_NODOTS=${BROWSER_NODOTS-$BROWSER}
 export XINITRC_NODOTS=${XINITRC_NODOTS-$XINITRC}
 
-export PATH="$DOTS/prefix/bin:$HOME/.cargo/bin:$PATH_NODOTS"
+export PATH="$DOTS/prefix/local/bin:$DOTS/prefix/bin:$HOME/.cargo/bin:$PATH_NODOTS"
 export LD_LIBRARY_PATH="$DOTS/prefix/lib:$LD_LIBRARY_PATH_NODOTS"
 export PYTHONPATH="$DOTS/prefix/lib/python:$PYTHONPATH_NODOTS"
 export PKG_CONFIG_PATH="$DOTS/prefix/lib/pkgconfig:/usr/lib/pkgconfig:/usr/lib64/pkgconfig:/usr/share/pkgconfig:$PKG_CONFIG_PATH_NODOTS"
