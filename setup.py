@@ -379,6 +379,19 @@ def pi(d: Path, v: str):
     extract(f'https://github.com/earendil-works/pi/releases/download/v{v}/pi-{tag}.tar.gz', d)
     sh(f'mkdir -p {d}/bin && ln -sf ../pi/pi {d}/bin/pi')
 
+# Google only serves the latest build, so the hash pins it; on mismatch bump v and hashes
+# See https://developers.google.com/workspace/cli/release-notes
+@pkg()
+def gwscli(d: Path, v: str):
+    tag, sha = {
+        ('linux','x86_64'): ('linux', '443a4905c521df18484805fe6e789c02abf79435b4ac8fea3219eb3a3115b1d5'),
+        ('darwin','arm64'): ('macos_silicon', '0a9c6eea783a2c911a576772c02248848a5f446bfc773b68b9a52822495f8c41'),
+    }[(sys, arch)]
+    sh(f'mkdir -p {d}/bin')
+    sh(f'curl -fLo {d}/bin/gwscli https://dl.google.com/workspace-cli/{tag}/gwscli')
+    sh(f'echo "{sha}  {d}/bin/gwscli" | sha256sum -c -')
+    sh(f'chmod +x {d}/bin/gwscli')
+
 @pkg()
 def usql(d: Path, v: str):
     name, tag = {('linux','x86_64'):('usql_static', 'linux-amd64'), ('darwin','arm64'):('usql', 'darwin-arm64')}[(sys, arch)]
@@ -843,6 +856,7 @@ if __name__ == '__main__':
     if role('dev'): pi('1.7.0')
     # Cloud
     if sys == 'linux': aws('1.46.1')
+    gwscli('1.0.6.1026726559')
     # DB
     postgres('18.3')
     sqlx_cli('0.9.0')
