@@ -108,12 +108,19 @@ function v
     setsid neovide --no-vsync $args >/dev/null 2>&1 &
 end
 
-# Inside navi, nvim takes over the pane instead of drawing to the terminal
+# Navi hooks
 function nvim
     if set -q NAVI_SOCK; and not set -q NVIM
         navi nvim $argv
     else
         command nvim $argv
+    end
+end
+function pi
+    if set -q NAVI_SOCK; and not set -q PI
+        navi pi $argv
+    else
+        command pi $argv
     end
 end
 
