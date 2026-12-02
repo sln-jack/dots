@@ -10,6 +10,12 @@ def roslyn_ls(d: Path, v: str):
     sh(f'rm -rf {WORK}/roslyn || true')
     sh(f'git clone https://github.com/dotnet/roslyn {WORK}/roslyn --depth 1 --branch VSCode-CSharp-{v}')
 
+    # Patch out silly 500ms batching from "Find References"
+    context = WORK/'roslyn/src/LanguageServer/Protocol/Handler/References/FindUsagesLSPContext.cs'
+    batch_delay = 'DelayTimeSpan.Medium, ReportReferencesAsync'
+    assert context.read_text().count(batch_delay) == 1
+    context.write_text(context.read_text().replace(batch_delay, 'TimeSpan.Zero, ReportReferencesAsync'))
+
     dotnet = f'DOTNET_ROOT={PKGS}/dotnet {PKGS}/dotnet/bin/dotnet'
     sh(f'{dotnet} publish -c Release -o {d} -p:UseAppHost=true -p:IncludeSymbols=false -p:DebugType=None -p:EnableWindowsTargeting=false',
        cwd=WORK/'roslyn/src/LanguageServer/Microsoft.CodeAnalysis.LanguageServer')

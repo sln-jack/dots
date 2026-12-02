@@ -372,7 +372,12 @@ F.lsp = {
       local query = prompt:match('^%s*(%S*)')
       local tx, rx = require('plenary.async.control').channel.oneshot()
       cancel()
-      cancel = vim.lsp.buf_request_all(bufnr, 'workspace/symbol', { query = query }, tx)
+      if query == '' then
+        local params = { textDocument = vim.lsp.util.make_text_document_params(bufnr) }
+        cancel = vim.lsp.buf_request_all(bufnr, 'textDocument/documentSymbol', params, tx)
+      else
+        cancel = vim.lsp.buf_request_all(bufnr, 'workspace/symbol', { query = query }, tx)
+      end
       local items = {}
       for client_id, res in pairs(rx()) do
         if res.result then

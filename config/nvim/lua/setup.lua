@@ -245,7 +245,15 @@ local plugins = {
       vim.lsp.enable('lua_ls')
 
       -- C#
+      local csharp = require('csharp')
       vim.lsp.config('roslyn_ls', {
+        root_dir = function(bufnr, cb)
+          local project = csharp.project(vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)))
+          if project then cb(vim.fs.dirname(project)) end
+        end,
+        reuse_client = function(client, config)
+          return csharp.join(client, csharp.project(config.root_dir))
+        end,
         on_init = {
           function(client)
             local solution = _G.F.lsp.config.csharp.solution()
@@ -254,8 +262,21 @@ local plugins = {
               client:notify('solution/open', {
                 solution = vim.uri_from_fname(solution),
               })
+              return
             end
+            csharp.open(client, csharp.project(client.root_dir))
           end,
+        },
+        settings = {
+          -- Limit diagnostics to open files to speed things up
+          ['csharp|background_analysis'] = {
+            dotnet_analyzer_diagnostics_scope = 'openFiles',
+            dotnet_compiler_diagnostics_scope = 'openFiles',
+          },
+          -- Disable on screen symbol references to speed things up
+          ['csharp|code_lens'] = {
+            dotnet_enable_references_code_lens = false,
+          },
         },
       })
       vim.lsp.enable('roslyn_ls')
