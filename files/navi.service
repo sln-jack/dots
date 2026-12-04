@@ -4,6 +4,7 @@ Description=navi daemon
 [Service]
 Environment=XDG_DATA_HOME=%h/.jack/prefix/share
 Environment=XDG_CONFIG_HOME=%h/.jack/prefix/config
+Environment=GH_CONFIG_DIR=%h/.jack/prefix/share/gh
 Environment=PATH=%h/.jack/prefix/local/bin:%h/.jack/prefix/bin:/usr/local/bin:/usr/bin
 ExecStart=%h/zenith/navi/build/navi daemon
 Restart=on-failure
