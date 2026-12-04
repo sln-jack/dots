@@ -400,6 +400,18 @@ def teamcity(d: Path, v: str):
     install(WORK/'teamcity/teamcity', d)
 
 @pkg()
+def semaphore_cli(d: Path, v: str):
+    extract('https://github.com/sln-jack/semaphore-cli/archive/refs/heads/main.tar.gz', WORK)
+    install(WORK/'semaphore-cli-main/semaphore-cli', d)
+    sh(f'rm -rf {WORK}/semaphore-cli-main')
+
+@pkg()
+def airflow_cli(d: Path, v: str):
+    extract('https://github.com/sln-jack/airflow-cli/archive/refs/heads/main.tar.gz', WORK)
+    install(WORK/'airflow-cli-main/airflow-cli', d)
+    sh(f'rm -rf {WORK}/airflow-cli-main')
+
+@pkg()
 def usql(d: Path, v: str):
     name, tag = {('linux','x86_64'):('usql_static', 'linux-amd64'), ('darwin','arm64'):('usql', 'darwin-arm64')}[(sys, arch)]
     extract(f'https://github.com/xo/usql/releases/download/v{v}/{name}-{v}-{tag}.tar.bz2', WORK/'usql')
@@ -902,6 +914,8 @@ if __name__ == '__main__':
     if sys == 'linux': aws('1.46.1')
     gwscli('1.0.6.1026726559')
     teamcity('1.9.1')
+    if role('selini'): semaphore_cli('0.1.0')
+    if role('selini'): airflow_cli('0.1.2')
     # DB
     postgres('18.3')
     sqlx_cli('0.9.0')
