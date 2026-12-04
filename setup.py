@@ -779,6 +779,43 @@ def dmenu(d: Path, v: str):
     extract(f'https://github.com/sln-jack/dmenu/archive/refs/heads/master.tar.gz', WORK)
     sh(f'rm -f {WORK}/dmenu-master/config.h && make -j{cpus} && DESTDIR={d} make install', cwd=WORK/'dmenu-master')
 
+@pkg(deps={'pixi', 'cmake', 'ninja'})
+def wpewebkit(d: Path, v: str):
+    # Put conda-forge binaries under d/pixi rather than d/lib to keep them from being put on LD_LIBRARY_PATH
+    libs = ('glib glib-networking libsoup icu harfbuzz freetype fontconfig libjpeg-turbo libpng libwebp libavif libjxl '
+            'woff2 lcms2 libxml2-devel libxslt sqlite zlib libgcrypt libtasn1 hyphen epoxy libxkbcommon libdrm libegl-devel libgbm '
+            'gstreamer gst-plugins-base gst-plugins-good gst-plugins-bad gst-libav')
+    tools = 'cxx-compiler perl ruby python gperf unifdef pkg-config'
+    pixi = f'PIXI_CACHE_DIR={CACHE}/pixi {PKGS}/pixi/bin/pixi global install --no-shortcuts'
+    root, build = d/'pixi/envs/webkit', WORK/'wpewebkit-tools/envs/tools'
+    sh(f'PIXI_HOME={d}/pixi {pixi} -e webkit {libs}')
+    sh(f'PIXI_HOME={WORK}/wpewebkit-tools {pixi} -e tools {tools}')
+
+    extract(f'https://wpewebkit.org/releases/wpewebkit-{v}.tar.xz', WORK)
+    src, out, cmake = WORK/f'wpewebkit-{v}', WORK/'webkit-build', PKGS/'cmake/bin/cmake'
+    env = f'PATH="{build}/bin:{PKGS}/ninja/bin:$PATH" PKG_CONFIG_LIBDIR={root}/lib/pkgconfig:{root}/share/pkgconfig'
+    flags = ['-GNinja', '-DPORT=WPE', '-DCMAKE_BUILD_TYPE=Release', f'-DCMAKE_INSTALL_PREFIX={root}',
+        '-DCMAKE_INSTALL_LIBDIR=lib', f'-DCMAKE_INSTALL_RPATH={root}/lib',
+        f'-DCMAKE_C_COMPILER={build}/bin/gcc', f'-DCMAKE_CXX_COMPILER={build}/bin/g++',
+        f'-DCMAKE_PREFIX_PATH={root}', "-DCMAKE_IGNORE_PREFIX_PATH='/usr;/usr/local;/'",
+        f'-DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath-link,{root}/lib',
+        '-DENABLE_WPE_PLATFORM=ON', '-DENABLE_WPE_PLATFORM_HEADLESS=ON', '-DENABLE_WPE_PLATFORM_DRM=OFF',
+        '-DENABLE_WPE_PLATFORM_WAYLAND=OFF', '-DENABLE_WPE_LEGACY_API=OFF',
+        '-DENABLE_DOCUMENTATION=OFF', '-DENABLE_INTROSPECTION=OFF', '-DENABLE_JOURNALD_LOG=OFF',
+        '-DENABLE_BUBBLEWRAP_SANDBOX=OFF', '-DENABLE_SPEECH_SYNTHESIS=OFF', '-DENABLE_WEBDRIVER=OFF',
+        '-DENABLE_GAMEPAD=OFF', '-DENABLE_SPELLCHECK=OFF',
+        '-DUSE_ATK=OFF', '-DUSE_FLITE=OFF', '-DUSE_LIBBACKTRACE=OFF', '-DUSE_SYSPROF_CAPTURE=OFF']
+    sh(f'{env} {cmake} -S {src} -B {out} {" ".join(flags)}')
+    # A compile job takes up to 4 GB: the build gets a third of RAM in a cgroup, no swap, and jobs to fit.
+    mem = os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES') // 3 // 2**30
+    limit = f'systemd-run --user --scope --quiet -p MemoryMax={mem}G -p MemorySwapMax=0 nice'
+    sh(f'{env} {limit} {cmake} --build {out} -j{max(1, mem // 4)}')
+    sh(f'{cmake} --install {out}')
+
+    # EGL and GBM must be the host's, to match its GPU driver.
+    sh(f'rm -f {root}/lib/lib{{EGL,GL,OpenGL,gbm}}*.so*')
+    sh(f'rm -rf {WORK}/wpewebkit-tools {src} {out}')
+
 # --- run ----------------------------------------------------------------------------------------------------
 if __name__ == '__main__':
     print('\nAdding packages: base')
@@ -886,6 +923,7 @@ if __name__ == '__main__':
             parakeet('843b1b175ace04f5a89d379c79e2518c0d065b25')
             stt('1.0')
             airpods('0.1.0')
+            wpewebkit('2.54.4')
 
         # X11 Windowing
         dwm('6.6')
