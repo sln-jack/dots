@@ -392,6 +392,13 @@ def gwscli(d: Path, v: str):
     sh(f'echo "{sha}  {d}/bin/gwscli" | sha256sum -c -')
     sh(f'chmod +x {d}/bin/gwscli')
 
+# See https://github.com/JetBrains/teamcity-cli/releases
+@pkg()
+def teamcity(d: Path, v: str):
+    tag = {('linux','x86_64'):'linux_x86_64', ('darwin','arm64'):'darwin_arm64'}[(sys, arch)]
+    extract(f'https://github.com/JetBrains/teamcity-cli/releases/download/v{v}/teamcity_{v}_{tag}.tar.gz', WORK/'teamcity')
+    install(WORK/'teamcity/teamcity', d)
+
 @pkg()
 def usql(d: Path, v: str):
     name, tag = {('linux','x86_64'):('usql_static', 'linux-amd64'), ('darwin','arm64'):('usql', 'darwin-arm64')}[(sys, arch)]
@@ -894,6 +901,7 @@ if __name__ == '__main__':
     # Cloud
     if sys == 'linux': aws('1.46.1')
     gwscli('1.0.6.1026726559')
+    teamcity('1.9.1')
     # DB
     postgres('18.3')
     sqlx_cli('0.9.0')
@@ -1026,6 +1034,8 @@ if __name__ == '__main__':
         sh(f'mkdir -p {tracked}/{{extensions,skills,prompts,themes}}')
         for p in sorted(tracked.iterdir()):
             conf(f'pi/{p.name}', base=OUT/'share')
+    if 'teamcity' in PLAN:
+        sh(f'mkdir -p {OUT}/share/tc && ln -sfn ../share/tc {OUT}/config/tc')
     if DEST == ROOT:
         sh(f'ln -s ~/.config/* {OUT}/config/ 2>/dev/null || true')
 
