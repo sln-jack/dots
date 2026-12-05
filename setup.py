@@ -452,6 +452,10 @@ def basedpyright(d: Path, v: str):
 def bash_language_server(d: Path, v: str):
     build_npm(d, v, 'bash-language-server')
 
+@pkg(deps={'node'})
+def typescript(d: Path, v: str):
+    build_npm(d, v, 'typescript')
+
 @pkg(deps={'rust'})
 def systemd_lsp(d: Path, v: str):
     build_cargo(d, v, 'systemd-lsp', git='https://github.com/JFryy/systemd-lsp')
@@ -904,6 +908,7 @@ if __name__ == '__main__':
     if role('dev'): basedpyright('1.39.0')
     # Bash
     if role('dev'): bash_language_server('5.6.0')
+    if role('dev'): typescript('7.0.2')
     # Systemd
     if role('dev'): systemd_lsp('v2026.08.03')
     # AI
