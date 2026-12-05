@@ -225,6 +225,9 @@ local plugins = {
 
       vim.lsp.enable('bashls')
 
+      vim.lsp.config('tsgo', { cmd = { 'tsc', '--lsp', '--stdio' } })
+      vim.lsp.enable('tsgo')
+
       vim.lsp.config('systemd_ls', { cmd = { 'systemd-lsp' } })
       vim.lsp.enable('systemd_ls')
 
