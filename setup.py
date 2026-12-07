@@ -816,7 +816,7 @@ def wpewebkit(d: Path, v: str):
 
     extract(f'https://wpewebkit.org/releases/wpewebkit-{v}.tar.xz', WORK)
     src, out, cmake = WORK/f'wpewebkit-{v}', WORK/'webkit-build', PKGS/'cmake/bin/cmake'
-    env = f'PATH="{build}/bin:{PKGS}/ninja/bin:$PATH" PKG_CONFIG_LIBDIR={root}/lib/pkgconfig:{root}/share/pkgconfig'
+    env = f'PATH="{build}/bin:{root}/bin:{PKGS}/ninja/bin:$PATH" PKG_CONFIG_LIBDIR={root}/lib/pkgconfig:{root}/share/pkgconfig'
     flags = ['-GNinja', '-DPORT=WPE', '-DCMAKE_BUILD_TYPE=Release', f'-DCMAKE_INSTALL_PREFIX={root}',
         '-DCMAKE_INSTALL_LIBDIR=lib', f'-DCMAKE_INSTALL_RPATH={root}/lib',
         f'-DCMAKE_C_COMPILER={build}/bin/gcc', f'-DCMAKE_CXX_COMPILER={build}/bin/g++',
