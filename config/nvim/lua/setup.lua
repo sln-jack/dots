@@ -121,7 +121,7 @@ local plugins = {
       ts.install({ 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' })
 
       local function start(buf, lang)
-        if pcall(vim.treesitter.start, buf, lang) then
+        if pcall(vim.treesitter.start, buf, lang) and vim.treesitter.query.get(lang, 'indents') then
           vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         end
       end
