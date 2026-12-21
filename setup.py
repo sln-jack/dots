@@ -913,7 +913,7 @@ if __name__ == '__main__':
     if role('dev'): systemd_lsp('v2026.08.03')
     # AI
     codex('0.170.0')
-    claude('2.1.328')
+    claude('2.1.354')
     if role('dev'): pi('1.7.0')
     # Cloud
     if sys == 'linux': aws('1.46.1')
