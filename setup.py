@@ -794,6 +794,10 @@ def noto_emoji(d: Path, v: str):
     sh(f'mkdir -p {OUT}/share/fonts && curl -L https://github.com/googlefonts/noto-emoji/raw/refs/tags/v{v}/fonts/NotoColorEmoji.ttf -o {OUT}/share/fonts/NotoColorEmoji.ttf && fc-cache -f {OUT}/share/fonts')
 
 @pkg()
+def apple_emoji(d: Path, v: str):
+    sh(f'mkdir -p {OUT}/share/fonts && curl -fL https://github.com/samuelngs/apple-emoji-ttf/releases/download/{v}/AppleColorEmoji-Linux.ttf -o {OUT}/share/fonts/AppleColorEmoji-Linux.ttf && fc-cache -f {OUT}/share/fonts')
+
+@pkg()
 def is_interactive_ssh(d: Path, v: str):
     sh(f'mkdir -p {d}/bin && install -m755 {ROOT}/files/is-interactive-ssh {d}/bin/')
 
@@ -942,6 +946,7 @@ if __name__ == '__main__':
     if role('desktop'):
         fonts('34.8.0-nf3.5.1')
         noto_emoji('2.051')
+        apple_emoji('macos-26-20260722-484daf4e')
         alacritty('0.16.1')
         neovide('0.15.2')
         zen('1.19.13b')
@@ -1039,6 +1044,7 @@ if __name__ == '__main__':
     conf('direnv.toml')
     conf('starship.toml')
     conf('alacritty.toml')
+    conf('fontconfig.conf', 'fontconfig/fonts.conf')
     conf('xinitrc')
     conf('neovide.toml', 'neovide/config.toml')
     conf('podman-storage.conf', 'containers/storage.conf')
