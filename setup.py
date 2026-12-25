@@ -1050,6 +1050,7 @@ if __name__ == '__main__':
     conf('podman-storage.conf', 'containers/storage.conf')
     if sys == 'linux':
         conf('fish/linux.fish', 'fish/conf.d/linux.fish')
+        conf('gsettings', 'glib-2.0/settings/keyfile')
     if sys == 'darwin':
         conf('fish/macos.fish', 'fish/conf.d/macos.fish')
         conf('ghostty.conf', 'ghostty/config')
