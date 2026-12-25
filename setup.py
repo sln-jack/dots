@@ -916,7 +916,7 @@ if __name__ == '__main__':
     # Systemd
     if role('dev'): systemd_lsp('v2026.08.03')
     # AI
-    codex('0.170.0')
+    codex('0.180.0')
     claude('2.1.354')
     if role('dev'): pi('1.7.0')
     # Cloud
