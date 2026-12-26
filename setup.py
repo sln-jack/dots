@@ -1051,6 +1051,7 @@ if __name__ == '__main__':
     if sys == 'linux':
         conf('fish/linux.fish', 'fish/conf.d/linux.fish')
         conf('gsettings', 'glib-2.0/settings/keyfile')
+        conf('pipewire.conf', 'pipewire/pipewire.conf.d/pulse.conf')
     if sys == 'darwin':
         conf('fish/macos.fish', 'fish/conf.d/macos.fish')
         conf('ghostty.conf', 'ghostty/config')
